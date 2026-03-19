@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \":*)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(python categorize.py)",
+      "Bash(python gen_thai.py)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(list\\(d.keys\\(\\)\\)\\)\")",
+      "Bash(python -c \"import json; d=json.load\\(open\\(''''D:/Pro_J_PY/Ai/3000/word_categories.json''''\\)\\); print\\(list\\(d.keys\\(\\)\\)\\)\")"
+    ]
+  }
+}

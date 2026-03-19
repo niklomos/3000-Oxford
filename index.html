@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oxford English 3000 - ระบบสอนภาษาอังกฤษ</title>
+<style>
+:root {
+  --bg: #0f0f23; --card: #1a1a2e; --accent: #e94560; --accent2: #0f3460;
+  --accent3: #16213e; --text: #eaeaea; --text2: #a0a0b0;
+  --green: #4ecdc4; --yellow: #ffe66d; --orange: #ff6b35;
+  --purple: #a855f7; --blue: #3b82f6; --radius: 16px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+.app { max-width:900px; margin:0 auto; padding:16px; }
+
+/* Header */
+.header { text-align:center; padding:20px 0; position:relative; }
+.header h1 { font-size:2rem; background:linear-gradient(135deg,var(--accent),var(--yellow),var(--green)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.header p { color:var(--text2); margin-top:4px; font-size:0.9rem; }
+.back-btn { position:absolute; left:0; top:50%; transform:translateY(-50%); background:var(--card); border:1px solid #333; color:var(--text); padding:8px 16px; border-radius:10px; cursor:pointer; font-size:1rem; display:none; transition:0.2s; }
+.back-btn:hover { background:var(--accent2); }
+
+/* Sections */
+.section { display:none; }
+.section.active { display:block; }
+
+/* Buttons */
+.btn { padding:10px 24px; border-radius:10px; font-size:0.95rem; cursor:pointer; transition:0.2s; border:none; font-weight:600; display:inline-flex; align-items:center; gap:6px; }
+.btn-primary { background:var(--accent); color:#fff; }
+.btn-primary:hover { filter:brightness(1.2); }
+.btn-secondary { background:var(--accent3); color:var(--text); border:1px solid #333; }
+.btn-secondary:hover { background:var(--accent2); }
+.btn-green { background:var(--green); color:#000; }
+
+/* CEFR Level Cards */
+.level-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:16px 0; }
+.level-card { background:var(--card); border-radius:var(--radius); padding:24px 16px; text-align:center; cursor:pointer; transition:0.3s; border:2px solid #252540; position:relative; overflow:hidden; }
+.level-card:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+.level-card .lc-level { font-size:2rem; font-weight:900; margin-bottom:4px; }
+.level-card .lc-name { font-size:0.9rem; font-weight:600; margin-bottom:2px; }
+.level-card .lc-desc { font-size:0.75rem; color:var(--text2); margin-bottom:10px; }
+.level-card .lc-bar { height:6px; background:#333; border-radius:3px; overflow:hidden; }
+.level-card .lc-fill { height:100%; border-radius:3px; transition:0.5s; }
+.level-card .lc-pct { font-size:0.75rem; color:var(--text2); margin-top:6px; }
+.level-card[data-l="A1"] { border-color:rgba(78,205,196,0.3); }
+.level-card[data-l="A1"] .lc-level { color:var(--green); }
+.level-card[data-l="A1"] .lc-fill { background:var(--green); }
+.level-card[data-l="A2"] { border-color:rgba(59,130,246,0.3); }
+.level-card[data-l="A2"] .lc-level { color:var(--blue); }
+.level-card[data-l="A2"] .lc-fill { background:var(--blue); }
+.level-card[data-l="B1"] { border-color:rgba(255,107,53,0.3); }
+.level-card[data-l="B1"] .lc-level { color:var(--orange); }
+.level-card[data-l="B1"] .lc-fill { background:var(--orange); }
+.level-card[data-l="B2"] { border-color:rgba(168,85,247,0.3); }
+.level-card[data-l="B2"] .lc-level { color:var(--purple); }
+.level-card[data-l="B2"] .lc-fill { background:var(--purple); }
+
+/* Unit Grid */
+.unit-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:16px 0; }
+.unit-card { background:var(--accent3); border-radius:12px; padding:16px 10px; text-align:center; cursor:pointer; transition:0.3s; border:2px solid transparent; position:relative; }
+.unit-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+.unit-card .u-icon { font-size:2rem; margin-bottom:4px; }
+.unit-card h4 { font-size:0.85rem; margin-bottom:2px; }
+.unit-card .u-count { font-size:0.7rem; color:var(--text2); }
+.unit-card .u-bar { height:4px; background:#333; border-radius:2px; margin-top:8px; overflow:hidden; }
+.unit-card .u-fill { height:100%; background:var(--green); border-radius:2px; }
+.unit-card.completed { border-color:var(--green); }
+.unit-card.completed::after { content:'✓'; position:absolute; top:6px; right:8px; color:var(--green); font-weight:700; }
+
+/* Unit Page Tabs */
+.unit-header { background:var(--card); border-radius:var(--radius); padding:16px; margin-bottom:12px; text-align:center; border:1px solid #252540; }
+.unit-header h2 { font-size:1.3rem; margin-bottom:4px; }
+.unit-header .uh-sub { font-size:0.85rem; color:var(--text2); }
+.skill-tabs { display:flex; gap:4px; overflow-x:auto; margin:12px 0; padding:4px 0; }
+.skill-tab { padding:10px 14px; border-radius:10px; border:2px solid #333; background:transparent; color:var(--text); cursor:pointer; font-size:0.8rem; font-weight:600; transition:0.2s; white-space:nowrap; flex-shrink:0; display:flex; align-items:center; gap:4px; }
+.skill-tab.active { border-color:var(--yellow); background:rgba(255,230,109,0.1); color:var(--yellow); }
+.skill-tab:hover { border-color:var(--yellow); }
+.skill-tab .tab-check { color:var(--green); font-size:0.7rem; }
+.skill-content { display:none; }
+.skill-content.active { display:block; }
+
+/* Word Card */
+.word-card-big { background:var(--card); border-radius:var(--radius); padding:28px 20px; text-align:center; border:1px solid #333; max-width:600px; margin:0 auto; }
+.wc-word { font-size:2.6rem; font-weight:800; letter-spacing:1px; }
+.wc-thai { color:var(--yellow); font-size:1.3rem; margin:6px 0; font-weight:600; }
+.wc-meta { display:inline-flex; gap:6px; justify-content:center; margin:8px 0; align-items:center; }
+.wc-example { background:var(--accent3); border-radius:10px; padding:12px 16px; margin:12px 0; text-align:left; line-height:1.7; font-size:0.95rem; border-left:3px solid var(--blue); }
+.wc-example b { color:var(--yellow); }
+.wc-family { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:10px 0; }
+.wc-family-tag { background:var(--accent3); padding:4px 10px; border-radius:8px; font-size:0.78rem; cursor:pointer; transition:0.2s; }
+.wc-family-tag:hover { background:var(--accent2); }
+.wc-nav { display:flex; justify-content:space-between; align-items:center; margin-top:16px; max-width:600px; margin-left:auto; margin-right:auto; }
+.assess-btns { display:flex; gap:10px; justify-content:center; margin-top:14px; }
+.assess-btn { padding:10px 22px; border-radius:10px; border:2px solid #444; background:transparent; color:var(--text); cursor:pointer; font-size:0.85rem; transition:0.2s; }
+.assess-btn.know { border-color:var(--green); color:var(--green); }
+.assess-btn.know:hover { background:rgba(78,205,196,0.15); }
+.assess-btn.study { border-color:var(--orange); color:var(--orange); }
+.assess-btn.study:hover { background:rgba(255,107,53,0.15); }
+
+/* Quiz area */
+.quiz-area { background:var(--card); border-radius:var(--radius); padding:24px; border:1px solid #252540; }
+.choices { display:grid; gap:8px; margin:12px 0; }
+.choice-btn { padding:14px 20px; border-radius:10px; border:2px solid #333; background:var(--accent3); color:var(--text); cursor:pointer; font-size:1rem; transition:0.2s; text-align:left; }
+.choice-btn:hover { border-color:var(--blue); }
+.choice-btn.correct { border-color:var(--green); background:rgba(78,205,196,0.15); color:var(--green); }
+.choice-btn.wrong { border-color:var(--accent); background:rgba(233,69,96,0.15); color:var(--accent); }
+
+/* Progress */
+.progress-bar { height:6px; background:#252540; border-radius:3px; margin:12px 0; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--green),var(--blue)); border-radius:3px; transition:width 0.3s; }
+
+/* Feedback */
+.feedback { padding:12px 16px; border-radius:10px; margin:10px 0; font-weight:600; }
+.feedback.correct { background:rgba(78,205,196,0.12); border:1px solid rgba(78,205,196,0.3); color:var(--green); }
+.feedback.wrong { background:rgba(233,69,96,0.12); border:1px solid rgba(233,69,96,0.3); color:var(--accent); }
+
+/* Badges */
+.level-badge { font-size:0.7rem; padding:3px 10px; border-radius:8px; font-weight:700; display:inline-block; }
+.level-badge.A1 { background:rgba(78,205,196,0.2); color:var(--green); }
+.level-badge.A2 { background:rgba(59,130,246,0.2); color:var(--blue); }
+.level-badge.B1 { background:rgba(255,107,53,0.2); color:var(--orange); }
+.level-badge.B2 { background:rgba(168,85,247,0.2); color:var(--purple); }
+.pos-badge { font-size:0.7rem; padding:3px 10px; border-radius:8px; background:rgba(255,255,255,0.08); color:var(--text2); display:inline-block; }
+
+/* Result screen */
+.result-screen { text-align:center; padding:24px; }
+.score-big { font-size:4rem; font-weight:900; background:linear-gradient(135deg,var(--green),var(--blue)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.grade { font-size:1.3rem; margin:8px 0; }
+
+/* Speaking */
+.btn-speak { width:80px; height:80px; border-radius:50%; border:3px solid var(--green); background:rgba(78,205,196,0.1); font-size:2.5rem; cursor:pointer; transition:0.3s; color:var(--text); }
+.btn-speak:hover { background:rgba(78,205,196,0.25); }
+.btn-speak.recording { border-color:var(--accent); background:rgba(233,69,96,0.2); animation:pulse 1s infinite; }
+@keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.08); } }
+
+/* Reading */
+.passage-box { background:var(--accent3); border-radius:12px; padding:20px; text-align:left; line-height:1.9; font-size:1.05rem; margin:12px 0; }
+.passage-box .highlight { color:var(--yellow); cursor:pointer; font-weight:600; position:relative; border-bottom:1px dashed var(--yellow); }
+.passage-box .highlight:hover::after { content:attr(data-meaning); position:absolute; bottom:100%; left:50%; transform:translateX(-50%); background:#333; color:#fff; padding:6px 12px; border-radius:8px; font-size:0.8rem; white-space:nowrap; z-index:10; }
+
+/* Writing */
+.text-input { width:100%; padding:14px; border-radius:10px; border:2px solid #333; background:var(--accent3); color:var(--text); font-size:1.1rem; margin:10px 0; outline:none; }
+.text-input:focus { border-color:var(--blue); }
+.letter-boxes { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:14px 0; }
+.letter-box { width:42px; height:50px; border:2px solid #444; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:700; text-transform:uppercase; background:var(--accent3); transition:0.2s; }
+.letter-box.filled { border-color:var(--blue); color:var(--blue); }
+.letter-box.correct { border-color:var(--green); color:var(--green); }
+.letter-box.wrong { border-color:var(--accent); color:var(--accent); }
+
+/* Story */
+.story-illustration { height:220px; border-radius:12px; overflow:hidden; position:relative; margin-bottom:12px; }
+.scene-stage { width:100%; height:100%; position:relative; overflow:hidden; }
+.scene-ground { position:absolute; bottom:0; left:0; right:0; height:30%; }
+.scene-layer { position:absolute; inset:0; }
+.scene-obj { position:absolute; transition:0.3s; cursor:pointer; }
+.scene-particle { position:absolute; animation:drift 8s linear infinite; }
+.scene-particle.p2 { animation-delay:-3s; }
+.scene-particle.p3 { animation-delay:-6s; }
+@keyframes drift { 0% { transform:translateX(0); } 100% { transform:translateX(calc(100vw + 60px)); } }
+.a-walk { animation:walk 3s ease-in-out infinite; }
+.a-fly { animation:fly 4s ease-in-out infinite; }
+.a-swim { animation:swim 3s ease-in-out infinite; }
+.a-bounce { animation:bounce 2s ease-in-out infinite; }
+.a-sway { animation:sway 4s ease-in-out infinite; }
+.a-twinkle { animation:twinkle 2s ease-in-out infinite; }
+.a-float { animation:float 5s ease-in-out infinite; }
+.a-d1 { animation-delay:-1s; } .a-d2 { animation-delay:-2s; } .a-d3 { animation-delay:-3s; }
+@keyframes walk { 0%,100% { transform:translateX(0); } 50% { transform:translateX(15px) translateY(-5px); } }
+@keyframes fly { 0%,100% { transform:translate(0,0); } 25% { transform:translate(20px,-15px); } 75% { transform:translate(-10px,-8px); } }
+@keyframes swim { 0%,100% { transform:translateX(0) rotate(0); } 50% { transform:translateX(20px) rotate(5deg); } }
+@keyframes bounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-15px); } }
+@keyframes sway { 0%,100% { transform:rotate(-3deg); } 50% { transform:rotate(3deg); } }
+@keyframes twinkle { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+@keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+
+/* Narration */
+.narration-bar { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:8px 0; }
+.narrate-btn { padding:8px 14px; border-radius:8px; border:1px solid #333; background:var(--accent3); color:var(--text); cursor:pointer; font-size:0.8rem; transition:0.2s; display:flex; align-items:center; gap:4px; }
+.narrate-btn:hover { border-color:var(--yellow); }
+.narrate-btn.playing { border-color:var(--green); background:rgba(78,205,196,0.15); }
+.sound-indicator { display:flex; gap:2px; align-items:flex-end; height:14px; }
+.sound-indicator .bar { width:3px; background:var(--green); border-radius:2px; }
+.sound-indicator:not(.active) .bar { height:4px!important; }
+.sound-indicator.active .bar:nth-child(1) { animation:sbar 0.4s ease infinite; height:6px; }
+.sound-indicator.active .bar:nth-child(2) { animation:sbar 0.4s ease infinite 0.1s; height:10px; }
+.sound-indicator.active .bar:nth-child(3) { animation:sbar 0.4s ease infinite 0.2s; height:14px; }
+.sound-indicator.active .bar:nth-child(4) { animation:sbar 0.4s ease infinite 0.15s; height:8px; }
+.sound-indicator.active .bar:nth-child(5) { animation:sbar 0.4s ease infinite 0.25s; height:12px; }
+@keyframes sbar { 0%,100% { transform:scaleY(0.4); } 50% { transform:scaleY(1); } }
+
+/* Dialogue bubbles */
+.dialogue-container { display:flex; flex-direction:column; gap:8px; }
+.char-bubble { display:flex; align-items:flex-start; gap:8px; animation:bubbleIn 0.3s ease; }
+.char-bubble.narrator-bubble { justify-content:center; text-align:center; }
+.char-avatar { flex-shrink:0; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.2rem; background:rgba(255,255,255,0.1); border:2px solid rgba(255,255,255,0.2); }
+.char-name { font-size:0.7rem; font-weight:600; margin-bottom:2px; opacity:0.8; }
+.char-text-wrap { max-width:85%; }
+.char-speech { padding:8px 12px; border-radius:12px; font-size:0.9rem; line-height:1.6; }
+.char-speech.speak { background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); border-radius:12px 12px 12px 4px; }
+.char-speech.speak-alt { background:rgba(168,85,247,0.15); border:1px solid rgba(168,85,247,0.3); border-radius:12px 12px 4px 12px; }
+.char-speech.speak-third { background:rgba(78,205,196,0.15); border:1px solid rgba(78,205,196,0.3); }
+.char-speech.narrate { background:rgba(255,255,255,0.05); font-style:italic; color:var(--text2); padding:6px 12px; }
+.char-bubble.right { flex-direction:row-reverse; }
+.char-play-btn { background:none; border:none; cursor:pointer; font-size:0.8rem; opacity:0.5; transition:0.2s; }
+.char-play-btn:hover { opacity:1; }
+@keyframes bubbleIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+/* Review flashcard */
+.flashcard { background:var(--card); border-radius:var(--radius); padding:36px 20px; text-align:center; border:1px solid #333; max-width:500px; margin:0 auto; min-height:180px; cursor:pointer; transition:0.3s; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.flashcard:hover { box-shadow:0 0 20px rgba(78,205,196,0.1); }
+.review-btns { display:flex; gap:8px; justify-content:center; margin-top:14px; flex-wrap:wrap; }
+
+/* Home extras */
+.home-links { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:20px; }
+.home-link { padding:10px 20px; border-radius:10px; border:1px solid #333; background:var(--accent3); color:var(--text); cursor:pointer; font-size:0.85rem; transition:0.2s; text-align:center; }
+.home-link:hover { border-color:var(--yellow); background:rgba(255,230,109,0.08); }
+
+/* Hint */
+.hint { color:var(--text2); font-size:0.85rem; margin:8px 0; font-style:italic; }
+
+/* Section label */
+.section-label { font-size:0.9rem; color:var(--text2); margin:16px 0 8px 4px; display:flex; align-items:center; gap:8px; }
+.section-label::after { content:''; flex:1; height:1px; background:#333; }
+
+/* Vocab browser */
+.vocab-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; margin:16px 0; }
+.vc-card { background:var(--accent3); border-radius:10px; padding:10px; text-align:center; cursor:pointer; transition:0.2s; }
+.vc-card:hover { background:var(--accent2); }
+.vc-word { font-weight:700; font-size:0.95rem; }
+.vc-thai { color:var(--yellow); font-size:0.75rem; margin:2px 0; }
+.vc-pos { font-size:0.7rem; color:var(--text2); }
+
+/* Story theme */
+.theme-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin:12px 0; }
+.theme-card { background:var(--accent3); border-radius:12px; padding:18px; text-align:center; cursor:pointer; transition:0.3s; border:2px solid transparent; }
+.theme-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+.theme-icon { font-size:2.2rem; margin-bottom:6px; }
+
+/* Score display */
+.score-display { display:flex; gap:16px; justify-content:center; margin:10px 0; font-size:0.9rem; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <button class="back-btn" id="backBtn" onclick="goBack()">← กลับ</button>
+    <h1 id="headerTitle">Oxford English 3000</h1>
+    <p id="headerSub">ระบบสอนภาษาอังกฤษตามแนว Oxford</p>
+  </div>
+
+  <!-- ===== HOME: Choose Level ===== -->
+  <div class="section active" id="homeSection">
+    <p style="text-align:center;color:var(--text2);margin-bottom:16px;">เลือกระดับที่ต้องการเรียน</p>
+    <div class="level-grid" id="levelGrid"></div>
+    <div class="home-links">
+      <div class="home-link" onclick="openReview()">🔄 ทบทวนคำศัพท์ <span id="reviewBadge" style="color:var(--accent);font-weight:700;"></span></div>
+      <div class="home-link" onclick="openStoryMode()">📚 นิทาน</div>
+      <div class="home-link" onclick="openVocabBrowser()">📑 คลังศัพท์ทั้งหมด</div>
+    </div>
+    <div style="text-align:center;margin-top:16px;font-size:0.8rem;color:var(--text2);">
+      เรียนแล้ว <span id="homeLearnedCount" style="color:var(--yellow);font-weight:700;">0</span> / 3,264 คำ
+    </div>
+  </div>
+
+  <!-- ===== UNITS: Choose Unit for a Level ===== -->
+  <div class="section" id="unitsSection">
+    <div id="unitsHeader" style="text-align:center;margin-bottom:12px;"></div>
+    <div class="unit-grid" id="unitGrid"></div>
+  </div>
+
+  <!-- ===== UNIT PAGE: Skills tabs ===== -->
+  <div class="section" id="unitSection">
+    <div class="unit-header" id="unitHeader"></div>
+    <div class="skill-tabs" id="skillTabs"></div>
+    <div id="skillArea"></div>
+  </div>
+
+  <!-- ===== REVIEW ===== -->
+  <div class="section" id="reviewSection">
+    <h2 style="text-align:center;margin-bottom:8px;">🔄 ทบทวนคำศัพท์</h2>
+    <p class="hint" style="text-align:center;">Spaced Repetition - ทบทวนคำที่เรียนไปแล้วเป็นระยะ</p>
+    <div id="reviewArea" style="margin-top:16px;"></div>
+  </div>
+
+  <!-- ===== STORY MODE ===== -->
+  <div class="section" id="storySection">
+    <h2 style="text-align:center;margin-bottom:8px;">📚 Story Mode - นิทาน</h2>
+    <p class="hint" style="text-align:center;">เรียนรู้คำศัพท์ผ่านนิทานพร้อมภาพประกอบ</p>
+    <div class="skill-tabs" style="justify-content:center;">
+      <button class="skill-tab active" onclick="filterStories('ALL')">ทั้งหมด</button>
+      <button class="skill-tab" onclick="filterStories('A1')">A1</button>
+      <button class="skill-tab" onclick="filterStories('A2')">A2</button>
+      <button class="skill-tab" onclick="filterStories('B1')">B1</button>
+      <button class="skill-tab" onclick="filterStories('B2')">B2</button>
+    </div>
+    <div id="storyThemes"><div class="theme-grid" id="themeGrid"></div></div>
+    <div id="storyContent" style="display:none;">
+      <div class="story-illustration" id="storyIllustration"></div>
+      <div class="narration-bar">
+        <button class="narrate-btn" id="narrateBtn" onclick="toggleNarration()">
+          <span id="narrateIcon">🔊</span> <span id="narrateLabel">เล่านิทาน</span>
+          <div class="sound-indicator" id="soundIndicator"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+        </button>
+        <button class="narrate-btn" onclick="playSoundEffect()">🎵 เสียงประกอบ</button>
+        <button class="narrate-btn" onclick="toggleAutoNarrate()" id="autoNarrateBtn">▶️ อ่านอัตโนมัติ</button>
+      </div>
+      <h3 id="storyTitle" style="font-size:1.2rem;margin-bottom:10px;"></h3>
+      <div id="storyText" style="line-height:1.8;"></div>
+      <div id="storyVocabList" style="margin-top:12px;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+        <button class="btn btn-secondary" onclick="prevStoryPage()">← ก่อนหน้า</button>
+        <span id="storyPageNum" style="color:var(--text2);"></span>
+        <button class="btn btn-secondary" onclick="nextStoryPage()">ถัดไป →</button>
+      </div>
+      <div style="text-align:center;margin-top:12px;">
+        <button class="btn btn-green" onclick="storyQuizStart()" id="storyQuizBtn" style="display:none;">📝 ทดสอบคำศัพท์</button>
+      </div>
+      <div id="storyQuizArea" style="display:none;margin-top:16px;"></div>
+    </div>
+    <div style="text-align:center;margin-top:14px;">
+      <button class="btn btn-secondary" onclick="backToStoryList()" id="storyBackBtn" style="display:none;">📚 เลือกนิทานอื่น</button>
+    </div>
+  </div>
+
+  <!-- ===== VOCAB BROWSER ===== -->
+  <div class="section" id="vocabSection">
+    <h2 style="text-align:center;margin-bottom:8px;">📑 คลังศัพท์ Oxford 3000</h2>
+    <div class="skill-tabs" style="justify-content:center;" id="vocabLevels"></div>
+    <input type="text" class="text-input" id="vocabSearch" placeholder="🔍 ค้นหาคำศัพท์..." oninput="filterVocab()" style="margin:8px 0;">
+    <div class="vocab-grid" id="vocabGrid"></div>
+    <div style="text-align:center;margin-top:12px;">
+      <button class="btn btn-secondary" onclick="loadMoreVocab()" id="vocabMore">โหลดเพิ่ม ↓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ DATA ============
+let VOCAB = [], WORD_CATEGORIES = {}, THAI_DICT = {};
+let learned = new Set(), totalScore = 0, wordSRS = {};
+let currentLevel = 'A1', currentCategory = '', currentSkill = '';
+let unitWords = [];
+
+const CAT_ICONS = {
+  family:'👨‍👩‍👧‍👦', school:'🏫', food:'🍲', animals:'🐾', body:'🫀', house:'🏠',
+  city:'🏙️', nature:'🌿', weather:'⛅', travel:'✈️', work:'💼', shopping:'🛒',
+  sports:'⚽', health:'🏥', technology:'💻', emotions:'❤️', time:'⏰',
+  clothes:'👔', music:'🎵', crime:'🔍', science:'🔬', money:'💰',
+  communication:'💬', appearance:'👤', transport:'🚗', environment:'🌍',
+  media:'📺', relationships:'🤝', general:'📋'
+};
+const CAT_NAMES = {
+  family:'ครอบครัว', school:'โรงเรียน', food:'อาหาร', animals:'สัตว์', body:'ร่างกาย',
+  house:'บ้าน', city:'เมือง', nature:'ธรรมชาติ', weather:'สภาพอากาศ', travel:'การเดินทาง',
+  work:'การทำงาน', shopping:'การซื้อของ', sports:'กีฬา', health:'สุขภาพ',
+  technology:'เทคโนโลยี', emotions:'อารมณ์', time:'เวลา', clothes:'เสื้อผ้า',
+  music:'ดนตรี', crime:'อาชญากรรม', science:'วิทยาศาสตร์', money:'การเงิน',
+  communication:'การสื่อสาร', appearance:'รูปลักษณ์', transport:'การขนส่ง',
+  environment:'สิ่งแวดล้อม', media:'สื่อ', relationships:'ความสัมพันธ์', general:'ทั่วไป'
+};
+
+const LEVEL_NAMES = { A1:'Beginner', A2:'Elementary', B1:'Intermediate', B2:'Upper-Intermediate' };
+const LEVEL_DESCS = { A1:'คำศัพท์พื้นฐาน เหมาะสำหรับเริ่มต้น', A2:'คำศัพท์ระดับต้น ใช้ในชีวิตประจำวัน', B1:'คำศัพท์ระดับกลาง ใช้สื่อสารทั่วไป', B2:'คำศัพท์ระดับสูง ใช้ในงานวิชาการ' };
+
+const SENTENCES = {
+  'n.': ['I can see a ___ over there.','The ___ is very important.','She bought a new ___.','We need a ___ for this.','There is a ___ on the table.'],
+  'v.': ['I want to ___ today.','She likes to ___ every day.','They will ___ tomorrow.','He can ___ very well.','We should ___ together.'],
+  'adj.': ['The house is very ___.','She looks ___ today.','That was a ___ idea.','The weather is quite ___.','He seems very ___.'],
+  'adv.': ['She runs ___.','He speaks English ___.','They arrived ___.','She ___ finished the work.','He drives ___.'],
+  'default': ['I use ___ often.','That is a good ___.','We like ___ very much.','The ___ is important.','She said ___ to everyone.']
+};
+
+function getThai(w) { return THAI_DICT[w] || THAI_DICT[w.toLowerCase()] || ''; }
+function getSentence(pos) {
+  const key = Object.keys(SENTENCES).find(k => pos && pos.includes(k)) || 'default';
+  const t = SENTENCES[key];
+  return t[Math.floor(Math.random() * t.length)];
+}
+function shuffle(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function pick(arr, n, exclude) { return shuffle(arr.filter(w => w.word !== exclude)).slice(0, n); }
+function speak(text, rate=0.9) { return new Promise(r => { const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=rate; u.onend=r; u.onerror=r; speechSynthesis.cancel(); speechSynthesis.speak(u); }); }
+
+// ============ LOAD DATA ============
+async function loadData() {
+  try { VOCAB = await (await fetch('oxford3000.json')).json(); } catch(e) { VOCAB=[]; }
+  try { THAI_DICT = await (await fetch('thai_dict.json')).json(); } catch(e) {}
+  try { WORD_CATEGORIES = await (await fetch('word_categories.json')).json(); } catch(e) {}
+  loadProgress();
+  renderHome();
+}
+
+// ============ SRS ============
+const SRS_INTERVALS = [0,1,3,7,14,30,60];
+function getWordSRS(w) { const k=w.toLowerCase(); if(!wordSRS[k]) wordSRS[k]={box:0,next:0,c:0,w:0}; return wordSRS[k]; }
+function updateSRS(w, quality) {
+  const s=getWordSRS(w); const now=Date.now();
+  if(quality==='easy') s.box=Math.min(s.box+2,6);
+  else if(quality==='good') s.box=Math.min(s.box+1,6);
+  else if(quality==='hard') s.box=Math.max(s.box,1);
+  else { s.box=0; s.w++; }
+  if(quality!=='forgot') s.c++;
+  s.next=now+SRS_INTERVALS[s.box]*86400000;
+  try{localStorage.setItem('eng3000_srs',JSON.stringify(wordSRS));}catch(e){}
+}
+function getDueWords() {
+  const now=Date.now(), due=[];
+  for(const[w,d] of Object.entries(wordSRS)) {
+    if(d.next<=now && d.box<6) { const v=VOCAB.find(x=>x.word.toLowerCase()===w); if(v)due.push(v); }
+  }
+  return due;
+}
+
+// ============ PROGRESS ============
+function markLearned(w) { learned.add(w.toLowerCase()); }
+function saveProgress() {
+  try {
+    localStorage.setItem('eng3000_learned',JSON.stringify([...learned]));
+    localStorage.setItem('eng3000_score',totalScore.toString());
+    localStorage.setItem('eng3000_srs',JSON.stringify(wordSRS));
+  } catch(e){}
+}
+function loadProgress() {
+  try {
+    const l=localStorage.getItem('eng3000_learned'); if(l) learned=new Set(JSON.parse(l));
+    const s=localStorage.getItem('eng3000_score'); if(s) totalScore=parseInt(s);
+    const sr=localStorage.getItem('eng3000_srs'); if(sr) wordSRS=JSON.parse(sr);
+  } catch(e){}
+}
+setInterval(saveProgress,30000);
+window.addEventListener('beforeunload',saveProgress);
+
+// ============ NAVIGATION ============
+let navStack = [];
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('backBtn').style.display = id==='homeSection' ? 'none' : 'block';
+}
+function goBack() {
+  speechSynthesis.cancel();
+  if(navStack.length > 0) { const prev=navStack.pop(); prev(); }
+  else { showSection('homeSection'); renderHome(); }
+}
+
+// ============ HOME PAGE ============
+function renderHome() {
+  showSection('homeSection');
+  navStack = [];
+  document.getElementById('homeLearnedCount').textContent = learned.size;
+  const due = getDueWords();
+  document.getElementById('reviewBadge').textContent = due.length > 0 ? `(${due.length} คำ)` : '';
+
+  const grid = document.getElementById('levelGrid');
+  grid.innerHTML = ['A1','A2','B1','B2'].map(lv => {
+    const total = VOCAB.filter(w=>w.level===lv).length;
+    const done = VOCAB.filter(w=>w.level===lv && learned.has(w.word.toLowerCase())).length;
+    const pct = total>0 ? Math.round(done/total*100) : 0;
+    return `<div class="level-card" data-l="${lv}" onclick="openLevel('${lv}')">
+      <div class="lc-level">${lv}</div>
+      <div class="lc-name">${LEVEL_NAMES[lv]}</div>
+      <div class="lc-desc">${LEVEL_DESCS[lv]}</div>
+      <div class="lc-bar"><div class="lc-fill" style="width:${pct}%"></div></div>
+      <div class="lc-pct">${done} / ${total} คำ (${pct}%)</div>
+    </div>`;
+  }).join('');
+}
+
+// ============ LEVEL → UNITS ============
+function openLevel(lv) {
+  currentLevel = lv;
+  navStack.push(() => { showSection('homeSection'); renderHome(); });
+  showSection('unitsSection');
+
+  const levelTotal = VOCAB.filter(w=>w.level===lv).length;
+  const levelDone = VOCAB.filter(w=>w.level===lv && learned.has(w.word.toLowerCase())).length;
+  document.getElementById('unitsHeader').innerHTML = `
+    <h2><span class="level-badge ${lv}" style="font-size:1rem;padding:4px 14px;">${lv}</span> ${LEVEL_NAMES[lv]}</h2>
+    <p class="hint">เลือกบทเรียน — เรียนรู้แล้ว ${levelDone}/${levelTotal} คำ</p>`;
+
+  const cats = Object.keys(WORD_CATEGORIES).filter(c=>c!=='general');
+  const grid = document.getElementById('unitGrid');
+  grid.innerHTML = cats.map(cat => {
+    const catWords = WORD_CATEGORIES[cat]||[];
+    const inCat = VOCAB.filter(v=>catWords.includes(v.word.toLowerCase()) && v.level===lv);
+    if(inCat.length===0) return '';
+    const done = inCat.filter(v=>learned.has(v.word.toLowerCase())).length;
+    const pct = Math.round(done/inCat.length*100);
+    return `<div class="unit-card ${pct===100?'completed':''}" onclick="openUnit('${cat}')">
+      <div class="u-icon">${CAT_ICONS[cat]||'📋'}</div>
+      <h4>${CAT_NAMES[cat]||cat}</h4>
+      <div class="u-count">${inCat.length} คำ</div>
+      <div class="u-bar"><div class="u-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).filter(Boolean).join('');
+
+  // Also show "general" words if any
+  const genWords = (WORD_CATEGORIES['general']||[]);
+  const genInLv = VOCAB.filter(v=>genWords.includes(v.word.toLowerCase()) && v.level===lv);
+  if(genInLv.length > 0) {
+    const genDone = genInLv.filter(v=>learned.has(v.word.toLowerCase())).length;
+    const genPct = Math.round(genDone/genInLv.length*100);
+    grid.innerHTML += `<div class="unit-card ${genPct===100?'completed':''}" onclick="openUnit('general')">
+      <div class="u-icon">📋</div><h4>คำทั่วไป</h4>
+      <div class="u-count">${genInLv.length} คำ</div>
+      <div class="u-bar"><div class="u-fill" style="width:${genPct}%"></div></div>
+    </div>`;
+  }
+}
+
+// ============ UNIT PAGE ============
+const SKILLS = [
+  { id:'learn', icon:'📖', name:'เรียนรู้', desc:'Presentation' },
+  { id:'listen', icon:'🎧', name:'ฟัง', desc:'Listening' },
+  { id:'speak', icon:'🎤', name:'พูด', desc:'Speaking' },
+  { id:'read', icon:'📖', name:'อ่าน', desc:'Reading' },
+  { id:'write', icon:'✍️', name:'เขียน', desc:'Writing' },
+  { id:'test', icon:'📝', name:'ทดสอบ', desc:'Unit Test' },
+];
+let unitProgress = {};
+
+function openUnit(cat) {
+  currentCategory = cat;
+  const catWords = WORD_CATEGORIES[cat]||[];
+  unitWords = VOCAB.filter(v=>catWords.includes(v.word.toLowerCase()) && v.level===currentLevel);
+  if(unitWords.length===0) { alert('ไม่มีคำศัพท์ในหมวดนี้'); return; }
+
+  navStack.push(() => openLevel(currentLevel));
+  showSection('unitSection');
+
+  const done = unitWords.filter(v=>learned.has(v.word.toLowerCase())).length;
+  document.getElementById('unitHeader').innerHTML = `
+    <h2>${CAT_ICONS[cat]||'📋'} ${CAT_NAMES[cat]||cat}</h2>
+    <div class="uh-sub"><span class="level-badge ${currentLevel}">${currentLevel}</span> ${unitWords.length} คำ — เรียนแล้ว ${done}/${unitWords.length}</div>
+    <div class="progress-bar" style="margin-top:10px;"><div class="progress-fill" style="width:${Math.round(done/unitWords.length*100)}%"></div></div>`;
+
+  // Load unit progress
+  try { const up=localStorage.getItem('eng3000_unitp'); if(up) unitProgress=JSON.parse(up); } catch(e){}
+  const key = cat+'_'+currentLevel;
+
+  const tabs = document.getElementById('skillTabs');
+  tabs.innerHTML = SKILLS.map(s => {
+    const completed = unitProgress[key]?.[s.id];
+    return `<button class="skill-tab" data-skill="${s.id}" onclick="openSkill('${s.id}')">
+      ${s.icon} ${s.name} ${completed ? '<span class="tab-check">✓</span>' : ''}
+    </button>`;
+  }).join('');
+
+  openSkill('learn');
+}
+
+function markSkillDone(skill) {
+  const key = currentCategory+'_'+currentLevel;
+  if(!unitProgress[key]) unitProgress[key]={};
+  unitProgress[key][skill]=true;
+  try{localStorage.setItem('eng3000_unitp',JSON.stringify(unitProgress));}catch(e){}
+  // Update tab
+  const tab = document.querySelector(`.skill-tab[data-skill="${skill}"]`);
+  if(tab && !tab.querySelector('.tab-check')) tab.innerHTML += ' <span class="tab-check">✓</span>';
+}
+
+function openSkill(skill) {
+  currentSkill = skill;
+  document.querySelectorAll('.skill-tab').forEach(t=>t.classList.remove('active'));
+  const tab = document.querySelector(`.skill-tab[data-skill="${skill}"]`);
+  if(tab) tab.classList.add('active');
+  speechSynthesis.cancel();
+
+  const area = document.getElementById('skillArea');
+  switch(skill) {
+    case 'learn': renderLearn(area); break;
+    case 'listen': renderListen(area); break;
+    case 'speak': renderSpeak(area); break;
+    case 'read': renderRead(area); break;
+    case 'write': renderWrite(area); break;
+    case 'test': renderTest(area); break;
+  }
+}
+
+// ============ SKILL 1: LEARN (Presentation) ============
+let learnIdx = 0;
+function renderLearn(area) {
+  learnIdx = 0;
+  showLearnCard(area);
+}
+function showLearnCard(area) {
+  if(!area) area = document.getElementById('skillArea');
+  const w = unitWords[learnIdx];
+  const th = getThai(w.word);
+  const tmpl = getSentence(w.pos);
+  const ex = tmpl.replace('___', `<b>${w.word}</b>`);
+  const catWords = WORD_CATEGORIES[currentCategory]||[];
+  const family = catWords.filter(cw=>cw!==w.word.toLowerCase()).slice(0,8)
+    .map(fw=>`<span class="wc-family-tag" onclick="speak('${fw}',0.8)">${fw} ${getThai(fw)?'('+getThai(fw)+')':''}</span>`).join('');
+
+  markLearned(w.word);
+  const srs=getWordSRS(w.word);
+  if(srs.box===0){srs.box=1;srs.next=Date.now()+86400000;try{localStorage.setItem('eng3000_srs',JSON.stringify(wordSRS));}catch(e){}}
+
+  area.innerHTML = `
+    <div class="word-card-big">
+      <div class="wc-word">${w.word}</div>
+      ${th ? `<div class="wc-thai">🇹🇭 ${th}</div>` : ''}
+      <div class="wc-meta">
+        <span class="pos-badge">${w.pos}</span>
+        <span class="level-badge ${w.level}">${w.level}</span>
+        <button class="btn btn-secondary" onclick="speak('${w.word}',0.7)" style="padding:4px 12px;font-size:0.85rem;">🔊 ฟัง</button>
+      </div>
+      <div class="wc-example">
+        <div style="font-size:0.7rem;color:var(--text2);font-weight:600;letter-spacing:1px;margin-bottom:4px;">📝 EXAMPLE</div>
+        <div>${ex}</div>
+        <button class="btn btn-secondary" onclick="speak('${tmpl.replace('___',w.word)}',0.8)" style="padding:3px 10px;font-size:0.78rem;margin-top:6px;">🔊 ฟังประโยค</button>
+      </div>
+      ${family ? `<div style="margin-top:10px;"><div style="font-size:0.75rem;color:var(--text2);margin-bottom:4px;">📚 คำในหมวดเดียวกัน</div><div class="wc-family">${family}</div></div>` : ''}
+      <div class="assess-btns">
+        <button class="assess-btn know" onclick="assessWord('good')">✅ รู้แล้ว</button>
+        <button class="assess-btn study" onclick="assessWord('hard')">📝 กำลังเรียน</button>
+      </div>
+    </div>
+    <div class="wc-nav">
+      <button class="btn btn-secondary" onclick="learnPrev()" ${learnIdx===0?'disabled style="opacity:0.3"':''}>← ก่อนหน้า</button>
+      <span style="color:var(--text2);">${learnIdx+1} / ${unitWords.length}</span>
+      <button class="btn btn-secondary" onclick="learnNext()">${learnIdx===unitWords.length-1?'→ ไปฝึกฟัง':'ถัดไป →'}</button>
+    </div>`;
+  speak(w.word, 0.75);
+}
+function assessWord(q) { updateSRS(unitWords[learnIdx].word,q); setTimeout(()=>learnNext(),200); }
+function learnNext() {
+  if(learnIdx<unitWords.length-1){learnIdx++;showLearnCard();}
+  else{markSkillDone('learn');openSkill('listen');}
+}
+function learnPrev() { if(learnIdx>0){learnIdx--;showLearnCard();} }
+
+// ============ SKILL 2: LISTEN ============
+function renderListen(area) {
+  const words = shuffle([...unitWords]).slice(0,Math.min(10,unitWords.length));
+  let idx=0, correct=0;
+  function showQ() {
+    if(idx>=words.length) { showSkillResult(area,'listen',correct,words.length); return; }
+    const w=words[idx], th=getThai(w.word);
+    const choices=shuffle([w,...pick(VOCAB.filter(v=>v.level===currentLevel),3,w.word)]);
+    area.innerHTML=`
+      <div class="quiz-area">
+        <div class="progress-bar"><div class="progress-fill" style="width:${idx/words.length*100}%"></div></div>
+        <div style="text-align:center;margin:16px 0;">
+          <p style="font-size:1.1rem;font-weight:600;">🎧 ฟังแล้วเลือกคำที่ได้ยิน</p>
+          <button class="btn btn-secondary" onclick="speak('${w.word}',0.8)" style="margin:12px;">🔊 ฟังอีกครั้ง</button>
+        </div>
+        <div class="choices" id="listenChoices"></div>
+        <div id="listenFb"></div>
+        <div style="text-align:right;color:var(--text2);font-size:0.85rem;">${idx+1}/${words.length}</div>
+      </div>`;
+    speak(w.word,0.8);
+    const cc=document.getElementById('listenChoices'); let ans=false;
+    choices.forEach(ch=>{
+      const btn=document.createElement('button'); btn.className='choice-btn';
+      const cht=getThai(ch.word);
+      btn.innerHTML=`${ch.word} ${cht?'<span style="color:var(--text2);font-size:0.8em">('+cht+')</span>':''}`;
+      btn.onclick=()=>{
+        if(ans)return; ans=true;
+        const ok=ch.word===w.word;
+        btn.classList.add(ok?'correct':'wrong');
+        if(!ok) cc.querySelectorAll('.choice-btn').forEach(b=>{if(b.textContent.startsWith(w.word))b.classList.add('correct');});
+        if(ok){correct++;totalScore+=10;updateSRS(w.word,'good');}else{updateSRS(w.word,'forgot');}
+        markLearned(w.word);
+        document.getElementById('listenFb').innerHTML=ok
+          ?`<div class="feedback correct">✅ ถูกต้อง! ${w.word} = ${th}</div>`
+          :`<div class="feedback wrong">❌ คำตอบคือ "${w.word}" (${th})</div>`;
+        idx++;setTimeout(showQ,1200);
+      };
+      cc.appendChild(btn);
+    });
+  }
+  showQ();
+}
+
+// ============ SKILL 3: SPEAK ============
+let recognition=null;
+function setupSR() {
+  if(recognition) return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR) return;
+  recognition=new SR(); recognition.lang='en-US'; recognition.continuous=false; recognition.interimResults=false;
+}
+function renderSpeak(area) {
+  setupSR();
+  const words=shuffle([...unitWords]).slice(0,Math.min(10,unitWords.length));
+  let idx=0,correct=0,recording=false;
+
+  function showQ() {
+    if(idx>=words.length){showSkillResult(area,'speak',correct,words.length);return;}
+    const w=words[idx], th=getThai(w.word);
+    area.innerHTML=`
+      <div class="quiz-area" style="text-align:center;">
+        <div class="progress-bar"><div class="progress-fill" style="width:${idx/words.length*100}%"></div></div>
+        <p style="margin:12px 0;">🎤 พูดคำนี้ให้ถูกต้อง</p>
+        <div style="font-size:2.5rem;font-weight:800;margin:12px 0;">${w.word}</div>
+        <div><span class="pos-badge">${w.pos}</span> ${th?`<span style="color:var(--yellow);"> — ${th}</span>`:''}</div>
+        <button class="btn btn-secondary" onclick="speak('${w.word}',0.7)" style="margin:10px;">🔊 ฟังตัวอย่าง</button>
+        <div style="margin:20px 0;">
+          <button class="btn-speak" id="speakBtn" onclick="doSpeak()">🎤</button>
+        </div>
+        <p class="hint" id="speakHint">กดไมค์เพื่อเริ่มพูด</p>
+        <div id="speakResult"></div>
+        <div id="speakFb"></div>
+        <div style="text-align:right;color:var(--text2);font-size:0.85rem;">${idx+1}/${words.length}</div>
+      </div>`;
+
+    window.doSpeak = () => {
+      if(!recognition){document.getElementById('speakHint').textContent='เบราว์เซอร์ไม่รองรับ';return;}
+      if(recording){recognition.stop();recording=false;return;}
+      recognition.onresult=(e)=>{
+        const res=e.results[0][0].transcript.toLowerCase().trim();
+        const target=w.word.toLowerCase();
+        document.getElementById('speakResult').innerHTML=`คุณพูด: "<b>${res}</b>"`;
+        const ok=res===target||res.includes(target)||target.includes(res);
+        if(ok){correct++;totalScore+=10;markLearned(w.word);updateSRS(w.word,'good');
+          document.getElementById('speakFb').innerHTML=`<div class="feedback correct">✅ ออกเสียงถูกต้อง!</div>`;
+        } else {
+          document.getElementById('speakFb').innerHTML=`<div class="feedback wrong">❌ ลองฟังตัวอย่างแล้วพูดใหม่</div>`;
+        }
+        idx++;setTimeout(showQ,1500);
+      };
+      recognition.onerror=()=>{recording=false;document.getElementById('speakBtn').classList.remove('recording');document.getElementById('speakHint').textContent='ลองอีกครั้ง';};
+      recognition.onend=()=>{recording=false;document.getElementById('speakBtn').classList.remove('recording');};
+      try{recognition.start();recording=true;document.getElementById('speakBtn').classList.add('recording');document.getElementById('speakHint').textContent='กำลังฟัง...';}catch(e){}
+    };
+  }
+  showQ();
+}
+
+// ============ SKILL 4: READ ============
+function renderRead(area) {
+  // Generate a simple passage using unit words
+  const words = unitWords.slice(0,10);
+  const usedWords = words.map(w=>w.word);
+
+  // Build a simple story using the words
+  let passage = '';
+  words.forEach((w,i)=>{
+    const tmpl=getSentence(w.pos);
+    const sent=tmpl.replace('___',`<span class="highlight" data-meaning="${getThai(w.word)||w.word}" onclick="speak('${w.word}',0.8)">${w.word}</span>`);
+    passage += sent + ' ';
+  });
+
+  // Quiz question
+  const qWord = words[Math.floor(Math.random()*words.length)];
+  const qThai = getThai(qWord.word) || qWord.word;
+  const choices = shuffle([qThai, getThai(words[(words.indexOf(qWord)+1)%words.length]?.word)||'อื่นๆ',
+    getThai(words[(words.indexOf(qWord)+2)%words.length]?.word)||'ไม่ทราบ',
+    getThai(words[(words.indexOf(qWord)+3)%words.length]?.word)||'ไม่มี']);
+
+  area.innerHTML=`
+    <div class="quiz-area">
+      <p style="font-weight:600;margin-bottom:8px;">📖 อ่านข้อความแล้วตอบคำถาม</p>
+      <p class="hint">คลิกคำที่เน้นสีเพื่อดูความหมายและฟังเสียง</p>
+      <div class="passage-box">${passage}</div>
+      <p style="font-weight:600;margin:12px 0;">คำว่า "<b>${qWord.word}</b>" แปลว่าอะไร?</p>
+      <div class="choices" id="readChoices"></div>
+      <div id="readFb"></div>
+    </div>`;
+
+  const cc=document.getElementById('readChoices'); let ans=false;
+  choices.forEach(ch=>{
+    const btn=document.createElement('button'); btn.className='choice-btn'; btn.textContent=ch;
+    btn.onclick=()=>{
+      if(ans)return; ans=true;
+      const ok=ch===qThai;
+      btn.classList.add(ok?'correct':'wrong');
+      if(!ok) cc.querySelectorAll('.choice-btn').forEach(b=>{if(b.textContent===qThai)b.classList.add('correct');});
+      document.getElementById('readFb').innerHTML=ok
+        ?`<div class="feedback correct">✅ ถูกต้อง! ${qWord.word} = ${qThai}</div>`
+        :`<div class="feedback wrong">❌ ${qWord.word} แปลว่า "${qThai}"</div>`;
+      if(ok){totalScore+=15;updateSRS(qWord.word,'good');}
+      words.forEach(w=>markLearned(w.word));
+      markSkillDone('read');
+      saveProgress();
+    };
+    cc.appendChild(btn);
+  });
+}
+
+// ============ SKILL 5: WRITE ============
+function renderWrite(area) {
+  const words=shuffle(unitWords.filter(w=>w.word.length>=3&&!w.word.includes(',')&&!w.word.includes(' '))).slice(0,Math.min(10,unitWords.length));
+  let idx=0,correct=0;
+
+  function showQ() {
+    if(idx>=words.length){showSkillResult(area,'write',correct,words.length);return;}
+    const w=words[idx], th=getThai(w.word);
+    const hints=w.word.split('').map((l,i)=>(i===0||i===w.word.length-1||Math.random()>0.5)?l:'_').join(' ');
+
+    area.innerHTML=`
+      <div class="quiz-area" style="text-align:center;">
+        <div class="progress-bar"><div class="progress-fill" style="width:${idx/words.length*100}%"></div></div>
+        <p style="margin:10px 0;">✍️ ฟังแล้วสะกดคำนี้</p>
+        <button class="btn btn-secondary" onclick="speak('${w.word}',0.7)" style="margin:8px;">🔊 ฟังอีกครั้ง</button>
+        <div style="margin:6px;"><span class="pos-badge">${w.pos}</span> <span class="level-badge ${w.level}">${w.level}</span></div>
+        ${th?`<p style="color:var(--yellow);font-size:1.1rem;margin:6px;">ความหมาย: ${th}</p>`:''}
+        <p class="hint">คำใบ้: ${hints}</p>
+        <div class="letter-boxes" id="lboxes">${w.word.split('').map(()=>'<div class="letter-box"></div>').join('')}</div>
+        <input type="text" class="text-input" id="spellIn" placeholder="พิมพ์คำศัพท์..." onkeyup="handleSpell(event)" autocomplete="off" maxlength="${w.word.length+5}" style="max-width:400px;margin:0 auto;">
+        <div style="margin-top:10px;"><button class="btn btn-primary" onclick="checkSpell()">ตรวจ ✓</button></div>
+        <div id="spellFb"></div>
+        <div style="text-align:right;color:var(--text2);font-size:0.85rem;margin-top:8px;">${idx+1}/${words.length}</div>
+      </div>`;
+    speak(w.word,0.7);
+    setTimeout(()=>{const i=document.getElementById('spellIn');if(i)i.focus();},200);
+
+    window.handleSpell=(e)=>{
+      const val=document.getElementById('spellIn').value.toLowerCase();
+      document.querySelectorAll('#lboxes .letter-box').forEach((b,i)=>{
+        if(i<val.length){b.textContent=val[i];b.classList.add('filled');}
+        else{b.textContent='';b.classList.remove('filled','correct','wrong');}
+      });
+      if(e.key==='Enter') checkSpell();
+    };
+    window.checkSpell=()=>{
+      const ans=document.getElementById('spellIn').value.trim().toLowerCase();
+      const ok=ans===w.word.toLowerCase();
+      document.querySelectorAll('#lboxes .letter-box').forEach((b,i)=>{
+        if(i<ans.length) b.classList.add(ans[i]===w.word.toLowerCase()[i]?'correct':'wrong');
+      });
+      if(ok){correct++;totalScore+=10;markLearned(w.word);updateSRS(w.word,'good');
+        document.getElementById('spellFb').innerHTML=`<div class="feedback correct">✅ ถูกต้อง!</div>`;
+      } else {
+        document.getElementById('spellFb').innerHTML=`<div class="feedback wrong">❌ คำที่ถูกคือ: <b>${w.word}</b> (${th})</div>`;
+        updateSRS(w.word,'forgot');
+      }
+      idx++;saveProgress();setTimeout(showQ,1500);
+    };
+  }
+  showQ();
+}
+
+// ============ SKILL 6: TEST ============
+function renderTest(area) {
+  const words=shuffle([...unitWords]).slice(0,Math.min(15,unitWords.length));
+  let idx=0,correct=0;
+  const types=['meaning','listen','spell'];
+
+  function showQ() {
+    if(idx>=words.length){showSkillResult(area,'test',correct,words.length);return;}
+    const w=words[idx], th=getThai(w.word);
+    const type=types[idx%types.length];
+
+    if(type==='meaning') {
+      // Match word to Thai meaning
+      const choices=shuffle([th||w.word,...unitWords.filter(v=>v.word!==w.word).slice(0,3).map(v=>getThai(v.word)||v.word)]);
+      area.innerHTML=`
+        <div class="quiz-area" style="text-align:center;">
+          <div class="progress-bar"><div class="progress-fill" style="width:${idx/words.length*100}%"></div></div>
+          <p style="margin:10px 0;font-weight:600;">📝 คำว่า "${w.word}" แปลว่าอะไร?</p>
+          <div style="margin:6px;"><span class="pos-badge">${w.pos}</span> <span class="level-badge ${w.level}">${w.level}</span></div>
+          <div class="choices" id="testC"></div><div id="testFb"></div>
+          <div style="text-align:right;color:var(--text2);font-size:0.85rem;">${idx+1}/${words.length}</div>
+        </div>`;
+      const cc=document.getElementById('testC');let ans=false;
+      choices.forEach(ch=>{
+        const btn=document.createElement('button');btn.className='choice-btn';btn.textContent=ch;
+        btn.onclick=()=>{
+          if(ans)return;ans=true;const ok=ch===(th||w.word);
+          btn.classList.add(ok?'correct':'wrong');
+          if(!ok) cc.querySelectorAll('.choice-btn').forEach(b=>{if(b.textContent===(th||w.word))b.classList.add('correct');});
+          if(ok){correct++;totalScore+=10;updateSRS(w.word,'good');}else{updateSRS(w.word,'forgot');}
+          document.getElementById('testFb').innerHTML=ok?`<div class="feedback correct">✅ ถูก!</div>`:`<div class="feedback wrong">❌ ${w.word} = ${th}</div>`;
+          markLearned(w.word);idx++;setTimeout(showQ,1200);
+        };
+        cc.appendChild(btn);
+      });
+    } else if(type==='listen') {
+      // Listen and identify
+      const choices=shuffle([w,...pick(unitWords,3,w.word)]);
+      area.innerHTML=`
+        <div class="quiz-area" style="text-align:center;">
+          <div class="progress-bar"><div class="progress-fill" style="width:${idx/words.length*100}%"></div></div>
+          <p style="margin:10px 0;font-weight:600;">🎧 ฟังแล้วเลือกคำที่ได้ยิน</p>
+          <button class="btn btn-secondary" onclick="speak('${w.word}',0.8)" style="margin:10px;">🔊 ฟังอีกครั้ง</button>
+          <div class="choices" id="testC"></div><div id="testFb"></div>
+          <div style="text-align:right;color:var(--text2);font-size:0.85rem;">${idx+1}/${words.length}</div>
+        </div>`;
+      speak(w.word,0.8);
+      const cc=document.getElementById('testC');let ans=false;
+      choices.forEach(ch=>{
+        const btn=document.createElement('button');btn.className='choice-btn';
+        const cht=getThai(ch.word);
+        btn.innerHTML=`${ch.word} ${cht?'('+cht+')':''}`;
+        btn.onclick=()=>{
+          if(ans)return;ans=true;const ok=ch.word===w.word;
+          btn.classList.add(ok?'correct':'wrong');
+          if(!ok) cc.querySelectorAll('.choice-btn').forEach(b=>{if(b.textContent.startsWith(w.word))b.classList.add('correct');});
+          if(ok){correct++;totalScore+=10;updateSRS(w.word,'good');}else{updateSRS(w.word,'forgot');}
+          document.getElementById('testFb').innerHTML=ok?`<div class="feedback correct">✅ ถูก!</div>`:`<div class="feedback wrong">❌ คำตอบ: ${w.word} (${th})</div>`;
+          markLearned(w.word);idx++;setTimeout(showQ,1200);
+        };
+        cc.appendChild(btn);
+      });
+    } else {
+      // Spell
+      area.innerHTML=`
+        <div class="quiz-area" style="text-align:center;">
+          <div class="progress-bar"><div class="progress-fill" style="width:${idx/words.length*100}%"></div></div>
+          <p style="margin:10px 0;font-weight:600;">✍️ สะกดคำ: "${th||w.word}"</p>
+          <div style="margin:6px;"><span class="pos-badge">${w.pos}</span></div>
+          <button class="btn btn-secondary" onclick="speak('${w.word}',0.7)" style="margin:8px;">🔊 ฟังเสียง</button>
+          <input type="text" class="text-input" id="testIn" placeholder="พิมพ์คำศัพท์..." onkeyup="if(event.key==='Enter')testCheck()" autocomplete="off" style="max-width:400px;margin:0 auto;">
+          <div style="margin:10px;"><button class="btn btn-primary" onclick="testCheck()">ตรวจ ✓</button></div>
+          <div id="testFb"></div>
+          <div style="text-align:right;color:var(--text2);font-size:0.85rem;">${idx+1}/${words.length}</div>
+        </div>`;
+      speak(w.word,0.7);
+      setTimeout(()=>{const i=document.getElementById('testIn');if(i)i.focus();},200);
+      window.testCheck=()=>{
+        const ans=document.getElementById('testIn').value.trim().toLowerCase();
+        const ok=ans===w.word.toLowerCase();
+        if(ok){correct++;totalScore+=10;markLearned(w.word);updateSRS(w.word,'good');
+          document.getElementById('testFb').innerHTML=`<div class="feedback correct">✅ ถูกต้อง! ${w.word}</div>`;
+        }else{
+          updateSRS(w.word,'forgot');
+          document.getElementById('testFb').innerHTML=`<div class="feedback wrong">❌ คำตอบ: <b>${w.word}</b> (${th})</div>`;
+        }
+        idx++;saveProgress();setTimeout(showQ,1500);
+      };
+    }
+  }
+  showQ();
+}
+
+function showSkillResult(area, skill, correct, total) {
+  markSkillDone(skill);
+  saveProgress();
+  const pct=Math.round(correct/total*100);
+  let grade='',cls='';
+  if(pct>=90){grade='ยอดเยี่ยม! 🏆';cls='correct';}
+  else if(pct>=70){grade='ดีมาก! 👏';cls='correct';}
+  else if(pct>=50){grade='พอใช้ 💪';cls='wrong';}
+  else{grade='ต้องฝึกเพิ่ม 📖';cls='wrong';}
+
+  const nextSkill = SKILLS[SKILLS.findIndex(s=>s.id===skill)+1];
+
+  area.innerHTML=`
+    <div class="result-screen">
+      <div class="score-big">${pct}%</div>
+      <div class="grade">${grade}</div>
+      <p>ตอบถูก ${correct} จาก ${total} ข้อ</p>
+      <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="openSkill('${skill}')">🔄 ทำอีกครั้ง</button>
+        ${nextSkill ? `<button class="btn btn-primary" onclick="openSkill('${nextSkill.id}')">${nextSkill.icon} ${nextSkill.name} →</button>` : `<button class="btn btn-green" onclick="openLevel('${currentLevel}')">✅ กลับเลือกบทเรียน</button>`}
+      </div>
+    </div>`;
+}
+
+// ============ REVIEW (Spaced Repetition) ============
+function openReview() {
+  navStack.push(()=>{showSection('homeSection');renderHome();});
+  showSection('reviewSection');
+  const due=getDueWords();
+  if(due.length===0) {
+    document.getElementById('reviewArea').innerHTML=`
+      <div style="text-align:center;padding:40px;">
+        <div style="font-size:3rem;">🎉</div>
+        <p style="font-size:1.2rem;font-weight:600;margin:12px 0;">ไม่มีคำที่ต้องทบทวนตอนนี้!</p>
+        <p class="hint">ไปเรียนคำใหม่ แล้วกลับมาทบทวนทีหลัง</p>
+        <button class="btn btn-primary" onclick="goBack()" style="margin-top:16px;">← กลับ</button>
+      </div>`;
+    return;
+  }
+  let cards=shuffle(due), ci=0, revealed=false;
+  function showCard() {
+    if(ci>=cards.length) {
+      document.getElementById('reviewArea').innerHTML=`
+        <div style="text-align:center;padding:40px;">
+          <div style="font-size:3rem;">✅</div>
+          <p style="font-size:1.2rem;font-weight:600;margin:12px 0;">ทบทวนครบ ${cards.length} คำแล้ว!</p>
+          <button class="btn btn-primary" onclick="goBack()" style="margin-top:12px;">← กลับ</button>
+        </div>`;
+      saveProgress();
+      return;
+    }
+    const w=cards[ci], th=getThai(w.word);
+    revealed=false;
+    document.getElementById('reviewArea').innerHTML=`
+      <p style="text-align:center;color:var(--text2);margin-bottom:8px;">คำที่ ${ci+1} / ${cards.length}</p>
+      <div class="flashcard" id="fc" onclick="revealFC()">
+        <div style="font-size:2.4rem;font-weight:800;">${w.word}</div>
+        <div style="margin:6px;"><span class="pos-badge">${w.pos}</span> <span class="level-badge ${w.level}">${w.level}</span></div>
+        <button class="btn btn-secondary" onclick="event.stopPropagation();speak('${w.word}',0.7)" style="margin:8px;font-size:0.85rem;">🔊 ฟัง</button>
+        <p class="hint">👆 คลิกเพื่อเปิดดูคำตอบ</p>
+      </div>
+      <div class="review-btns" id="rvBtns" style="display:none;">
+        <button class="assess-btn" onclick="rvAns('forgot')" style="border-color:var(--accent);color:var(--accent);">😟 ลืม</button>
+        <button class="assess-btn study" onclick="rvAns('hard')">😐 ยาก</button>
+        <button class="assess-btn know" onclick="rvAns('good')">😊 จำได้</button>
+        <button class="assess-btn" onclick="rvAns('easy')" style="border-color:var(--purple);color:var(--purple);">🤩 ง่ายมาก</button>
+      </div>`;
+    window.revealFC=()=>{
+      if(revealed)return; revealed=true;
+      const tmpl=getSentence(w.pos);
+      document.getElementById('fc').innerHTML=`
+        <div style="font-size:2.4rem;font-weight:800;">${w.word}</div>
+        ${th?`<div style="color:var(--yellow);font-size:1.3rem;margin:6px;font-weight:600;">🇹🇭 ${th}</div>`:''}
+        <div class="wc-example" style="text-align:left;margin:12px 0;">${tmpl.replace('___','<b>'+w.word+'</b>')}</div>`;
+      document.getElementById('rvBtns').style.display='flex';
+      speak(w.word,0.8);
+    };
+    window.rvAns=(q)=>{ updateSRS(w.word,q); ci++; showCard(); };
+  }
+  showCard();
+}
+
+// ============ VOCAB BROWSER ============
+let vocabState={filtered:[],shown:0,perPage:50,level:'ALL'};
+function openVocabBrowser() {
+  navStack.push(()=>{showSection('homeSection');renderHome();});
+  showSection('vocabSection');
+  vocabState.level='ALL';
+  const tabs=document.getElementById('vocabLevels');
+  tabs.innerHTML=['ALL','A1','A2','B1','B2'].map(lv=>
+    `<button class="skill-tab ${lv==='ALL'?'active':''}" onclick="setVocabLevel('${lv}')">${lv==='ALL'?'ทั้งหมด':lv}</button>`).join('');
+  filterVocab();
+}
+function setVocabLevel(lv) {
+  vocabState.level=lv;
+  document.querySelectorAll('#vocabLevels .skill-tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+  filterVocab();
+}
+function filterVocab() {
+  const q=(document.getElementById('vocabSearch')?.value||'').toLowerCase();
+  vocabState.filtered=VOCAB.filter(w=>(vocabState.level==='ALL'||w.level===vocabState.level) && (q===''||w.word.toLowerCase().includes(q)||getThai(w.word).includes(q)));
+  vocabState.shown=0;
+  document.getElementById('vocabGrid').innerHTML='';
+  loadMoreVocab();
+}
+function loadMoreVocab() {
+  const grid=document.getElementById('vocabGrid');
+  const batch=vocabState.filtered.slice(vocabState.shown,vocabState.shown+vocabState.perPage);
+  batch.forEach(w=>{
+    const th=getThai(w.word);
+    const card=document.createElement('div'); card.className='vc-card';
+    card.innerHTML=`<div class="vc-word">${w.word}</div>${th?`<div class="vc-thai">${th}</div>`:''}<div class="vc-pos">${w.pos} <span class="level-badge ${w.level}" style="font-size:0.6rem;padding:1px 6px;">${w.level}</span></div>`;
+    card.onclick=()=>{speak(w.word,0.8);markLearned(w.word);};
+    grid.appendChild(card);
+  });
+  vocabState.shown+=batch.length;
+  document.getElementById('vocabMore').style.display=vocabState.shown>=vocabState.filtered.length?'none':'inline-flex';
+}
+
+// ============ STORY MODE ============
+// Story data loaded from story_data.js
+</script>
+<script src="story_data.js"></script>
+<script>
+let storyState={current:null,page:0,narrating:false,autoNarrate:false};
+let audioCtx=null;
+function getAudioCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+
+function openStoryMode() {
+  navStack.push(()=>{showSection('homeSection');renderHome();});
+  showSection('storySection');
+  document.getElementById('storyContent').style.display='none';
+  document.getElementById('storyBackBtn').style.display='none';
+  filterStories('ALL');
+}
+
+function filterStories(lv) {
+  document.querySelectorAll('#storySection .skill-tab').forEach(t=>t.classList.remove('active'));
+  event?.target?.classList.add('active');
+  const stories=lv==='ALL'?ALL_STORIES:ALL_STORIES.filter(s=>s.level===lv);
+  const grid=document.getElementById('themeGrid');
+  grid.innerHTML=stories.map((s,i)=>`
+    <div class="theme-card" onclick="openStory(${ALL_STORIES.indexOf(s)})">
+      <div class="theme-icon">${s.themeIcon}</div>
+      <h4>${s.themeName}</h4>
+      <p style="font-size:0.75rem;color:var(--text2);">${s.themeNameEn}</p>
+      <span class="level-badge ${s.level}" style="margin-top:4px;">${s.level}</span>
+    </div>`).join('');
+  document.getElementById('storyThemes').style.display='block';
+}
+
+function openStory(idx) {
+  storyState.current=ALL_STORIES[idx]; storyState.page=0; storyState.autoNarrate=false;
+  document.getElementById('storyThemes').style.display='none';
+  document.getElementById('storyContent').style.display='block';
+  document.getElementById('storyBackBtn').style.display='inline-flex';
+  document.getElementById('storyQuizBtn').style.display='none';
+  showStoryPage();
+}
+function backToStoryList() {
+  stopNarration();
+  document.getElementById('storyContent').style.display='none';
+  document.getElementById('storyBackBtn').style.display='none';
+  document.getElementById('storyThemes').style.display='block';
+}
+
+function renderScene(theme,pageIdx) {
+  if(typeof SCENES==='undefined') return '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:4rem;">📖</div>';
+  let sd=SCENES[theme]; if(!sd&&storyState.current?.sceneTheme) sd=SCENES[storyState.current.sceneTheme];
+  if(!sd||!sd[pageIdx%sd.length]) return '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:4rem;">📖</div>';
+  pageIdx=pageIdx%sd.length; const sc=sd[pageIdx];
+  let h=`<div class="scene-stage" style="background:${sc.bg};">`;
+  if(sc.ground) h+=`<div class="scene-ground" style="background:${sc.ground};"></div>`;
+  if(sc.particles) sc.particles.forEach((p,i)=>{const c=i===0?'':i===1?'p2':'p3';h+=`<div class="scene-particle ${c}" style="top:${p.y}%;left:-30px;">${p.e}</div>`;});
+  h+='<div class="scene-layer">';
+  sc.objects.forEach(o=>{const sz=o.s||3;h+=`<div class="scene-obj ${o.a||''}" style="left:${o.x}%;top:${o.y}%;font-size:${sz}rem;">${o.e}</div>`;});
+  h+='</div></div>'; return h;
+}
+
+function showStoryPage() {
+  stopNarration();
+  const story=storyState.current, page=story.pages[storyState.page];
+  document.getElementById('storyTitle').innerHTML=`${story.themeIcon} ${story.themeNameEn} <span class="level-badge ${story.level}">${story.level}</span>`;
+  document.getElementById('storyIllustration').innerHTML=renderScene(story.theme,storyState.page);
+
+  // Build dialogue bubbles or plain text
+  const rawText=page.text;
+  const tagRegex=/\[(\w+)\]([\s\S]*?)\[\/\1\]/g;
+  let m, dialogues=[];
+  while((m=tagRegex.exec(rawText))!==null) dialogues.push({char:m[1],text:m[2]});
+
+  const charOrder={}; let ci=0;
+  const styles=['speak','speak-alt','speak-third','speak','speak-alt'];
+  let html='<div class="dialogue-container">';
+
+  if(dialogues.length===0) {
+    let ft=rawText;
+    ft=ft.replace(/\[hl=([^\]]+)\]([^\[]+)\[\/hl\]/g,'<span class="highlight" data-meaning="$1" onclick="speak(\'$2\',0.8)">$2</span>');
+    ft=ft.replace(/<hl data-th="([^"]+)">([^<]+)<\/hl>/g,'<span class="highlight" data-meaning="$1" onclick="speak(\'$2\',0.8)">$2</span>');
+    html+=`<div class="char-bubble narrator-bubble"><div class="char-text-wrap" style="max-width:95%"><div class="char-speech narrate">${ft}</div></div></div>`;
+  } else {
+    const CHARS=typeof CHARACTERS!=='undefined'?CHARACTERS:{narrator:{name:'ผู้บรรยาย',emoji:'📖',pitch:0.85,rate:0.82}};
+    dialogues.forEach((d,i)=>{
+      const ch=CHARS[d.char]||CHARS.narrator||{name:d.char,emoji:'💬'};
+      let content=d.text.replace(/\[hl=([^\]]+)\]([^\[]+)\[\/hl\]/g,'<span class="highlight" data-meaning="$1" onclick="speak(\'$2\',0.8)">$2</span>');
+      if(d.char==='narrator') {
+        html+=`<div class="char-bubble narrator-bubble"><div class="char-text-wrap" style="max-width:95%"><div class="char-speech narrate">📖 ${content}</div></div></div>`;
+      } else {
+        if(!(d.char in charOrder)) charOrder[d.char]=ci++;
+        const c2=charOrder[d.char], isR=c2%2===1, style=styles[c2%5];
+        const plain=d.text.replace(/\[hl=[^\]]*\]/g,'').replace(/\[\/hl\]/g,'').replace(/<[^>]+>/g,'').trim().replace(/'/g,"\\'");
+        html+=`<div class="char-bubble ${isR?'right':''}">
+          <div class="char-avatar">${ch.emoji||'💬'}</div>
+          <div class="char-text-wrap">
+            <div class="char-name" style="color:${c2===0?'#7dd3fc':c2===1?'#c4b5fd':'#6ee7b7'}">${ch.name||d.char}
+              <button class="char-play-btn" onclick="playCharLine('${d.char}','${plain}')" title="ฟังเสียง">🔊</button></div>
+            <div class="char-speech ${style}">${content}</div>
+          </div></div>`;
+      }
+    });
+  }
+  html+='</div>';
+  document.getElementById('storyText').innerHTML=html;
+
+  const vocabHtml=page.vocab.map(v=>`<span style="display:inline-block;background:var(--accent3);padding:4px 10px;border-radius:8px;margin:2px;font-size:0.8rem;cursor:pointer;" onclick="speak('${v.w}',0.8)">${v.w} <span style="color:var(--text2);">(${v.th})</span></span>`).join('');
+  document.getElementById('storyVocabList').innerHTML=`<p style="font-size:0.8rem;color:var(--text2);margin-bottom:4px;">คำศัพท์:</p>${vocabHtml}`;
+  document.getElementById('storyPageNum').textContent=`${storyState.page+1} / ${story.pages.length}`;
+  document.getElementById('storyQuizBtn').style.display=storyState.page===story.pages.length-1?'inline-flex':'none';
+  page.vocab.forEach(v=>markLearned(v.w));
+  if(storyState.autoNarrate) setTimeout(()=>toggleNarration(),500);
+}
+
+function nextStoryPage(){if(storyState.page<storyState.current.pages.length-1){storyState.page++;showStoryPage();}}
+function prevStoryPage(){if(storyState.page>0){storyState.page--;showStoryPage();}}
+
+function playCharLine(charKey,text) {
+  speechSynthesis.cancel();
+  const CHARS=typeof CHARACTERS!=='undefined'?CHARACTERS:{};
+  const ch=CHARS[charKey]||{pitch:1,rate:0.9,volume:1,voiceIdx:0};
+  const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=ch.rate||0.9; u.pitch=ch.pitch||1; u.volume=ch.volume||1;
+  const voices=speechSynthesis.getVoices(), en=voices.filter(v=>v.lang.startsWith('en'));
+  if(en.length>0) u.voice=en[Math.min(ch.voiceIdx||0,en.length-1)];
+  speechSynthesis.speak(u);
+}
+
+// Narration system
+function toggleNarration() {
+  if(storyState.narrating){stopNarration();return;}
+  const story=storyState.current, rawText=story.pages[storyState.page].text;
+  const parts=[];
+  const tagRegex=/\[(\w+)\]([\s\S]*?)\[\/\1\]/g; let m2;
+  while((m2=tagRegex.exec(rawText))!==null) {
+    let c=m2[2].replace(/\[hl=[^\]]*\]/g,'').replace(/\[\/hl\]/g,'').replace(/<[^>]+>/g,'').trim();
+    if(c) parts.push({char:m2[1],text:c});
+  }
+  if(parts.length===0) {
+    const plain=rawText.replace(/<[^>]+>/g,'').replace(/\[hl=[^\]]*\]/g,'').replace(/\[\/hl\]/g,'');
+    parts.push({char:'narrator',text:plain});
+  }
+
+  storyState.narrating=true;
+  document.getElementById('narrateBtn').classList.add('playing');
+  document.getElementById('narrateLabel').textContent='หยุด';
+  document.getElementById('narrateIcon').textContent='⏸';
+  document.getElementById('soundIndicator').classList.add('active');
+
+  playSoundEffect();
+
+  (async()=>{
+    const CHARS=typeof CHARACTERS!=='undefined'?CHARACTERS:{};
+    for(const p of parts) {
+      if(!storyState.narrating)break;
+      const ch=CHARS[p.char]||{rate:0.9,pitch:1,volume:1,voiceIdx:0};
+      await new Promise(r=>{
+        if(!storyState.narrating){r();return;}
+        const u=new SpeechSynthesisUtterance(p.text); u.lang='en-US'; u.rate=ch.rate||0.9; u.pitch=ch.pitch||1; u.volume=ch.volume||1;
+        const voices=speechSynthesis.getVoices(), en=voices.filter(v=>v.lang.startsWith('en'));
+        if(en.length>0) u.voice=en[Math.min(ch.voiceIdx||0,en.length-1)];
+        u.onend=r; u.onerror=r; speechSynthesis.speak(u);
+      });
+    }
+    stopNarration();
+    if(storyState.autoNarrate&&storyState.page<storyState.current.pages.length-1) setTimeout(()=>{nextStoryPage();},800);
+  })();
+}
+
+function stopNarration() {
+  storyState.narrating=false; speechSynthesis.cancel();
+  const btn=document.getElementById('narrateBtn');
+  if(btn){btn.classList.remove('playing');document.getElementById('narrateLabel').textContent='เล่านิทาน';document.getElementById('narrateIcon').textContent='🔊';document.getElementById('soundIndicator').classList.remove('active');}
+}
+
+function toggleAutoNarrate() {
+  storyState.autoNarrate=!storyState.autoNarrate;
+  const btn=document.getElementById('autoNarrateBtn');
+  if(storyState.autoNarrate){btn.style.borderColor='var(--green)';btn.style.background='rgba(78,205,196,0.2)';btn.innerHTML='⏸️ หยุดอัตโนมัติ';if(!storyState.narrating)toggleNarration();}
+  else{btn.style.borderColor='';btn.style.background='';btn.innerHTML='▶️ อ่านอัตโนมัติ';stopNarration();}
+}
+
+// Sound effects
+function playTone(freq,dur,type='sine',vol=0.15){try{const c=getAudioCtx(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;g.gain.value=vol;g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);}catch(e){}}
+function playNoise(dur,vol=0.05){try{const c=getAudioCtx(),buf=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*vol;const s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);s.start();}catch(e){}}
+function playSoundEffect() {
+  const theme=storyState.current?.sceneTheme||storyState.current?.theme||'forest';
+  switch(theme){
+    case'forest':[0,300,700].forEach(d=>setTimeout(()=>playTone(2000+Math.random()*1500,0.2,'sine',0.08),d));playNoise(2,0.03);break;
+    case'ocean':playNoise(2.5,0.06);[400,800].forEach(d=>setTimeout(()=>playTone(600+Math.random()*400,0.15,'sine',0.05),d));break;
+    case'space':playTone(80,3,'sine',0.08);[300,600].forEach(d=>setTimeout(()=>playTone(3000+Math.random()*2000,0.3,'sine',0.04),d));break;
+    case'city':playNoise(2,0.04);setTimeout(()=>playTone(400,0.3,'square',0.04),500);break;
+    default:playTone(440,1,'sine',0.05);
+  }
+}
+function storyQuizStart() {
+  const page=storyState.current.pages[storyState.page];
+  const qa=document.getElementById('storyQuizArea');qa.style.display='block';
+  const words=shuffle(page.vocab).slice(0,5);let qi=0,qc=0;
+  function showSQ(){
+    if(qi>=words.length){qa.innerHTML=`<div class="feedback correct">🎉 ตอบถูก ${qc}/${words.length} คำ!</div>`;return;}
+    const v=words[qi];
+    const opts=shuffle([v.th,...page.vocab.filter(x=>x.w!==v.w).slice(0,3).map(x=>x.th)]);
+    qa.innerHTML=`<p style="font-weight:600;">คำว่า "${v.w}" แปลว่า?</p><div class="choices" id="sqC"></div><div id="sqFb"></div>`;
+    const cc=document.getElementById('sqC');let a=false;
+    opts.forEach(o=>{const b=document.createElement('button');b.className='choice-btn';b.textContent=o;b.onclick=()=>{
+      if(a)return;a=true;const ok=o===v.th;b.classList.add(ok?'correct':'wrong');
+      if(!ok)cc.querySelectorAll('.choice-btn').forEach(x=>{if(x.textContent===v.th)x.classList.add('correct');});
+      if(ok)qc++;qi++;document.getElementById('sqFb').innerHTML=ok?'<div class="feedback correct">✅</div>':`<div class="feedback wrong">❌ ${v.w} = ${v.th}</div>`;
+      setTimeout(showSQ,1000);
+    };cc.appendChild(b);});
+  }
+  showSQ();
+}
+
+// ============ INIT ============
+loadData();
+</script>
+</body>
+</html>
